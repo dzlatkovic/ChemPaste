@@ -11,7 +11,7 @@ Share chemical structures and reactions as links. Inspired by
 
 **Open it: https://dzlatkovic.github.io/ChemPaste/**
 
-Draw in [Ketcher](https://github.com/epam/ketcher), click **Copy link** and send it.
+Draw in [Ketcher](https://github.com/epam/ketcher), click **Generate link** and send it.
 The drawing is compressed into the part of the URL after `#`. Browsers never send
 that part to a server, so nothing is stored or uploaded anywhere.
 
@@ -20,7 +20,8 @@ that part to a server, so nothing is stored or uploaded anywhere.
 - **Draw** a structure or reaction, or paste SMILES, InChI, molfile or CDXML text.
   To add a reagent, draw it over the arrow. Use the **T** tool for conditions such as
   "reflux, 2 h".
-- **Copy link** copies a link that contains the drawing.
+- **Generate link** shows the link to your drawing, with a **Copy link** button and
+  its length.
 - **Opening a link** shows the drawing as a picture fitted to the screen, on phones
   too. Pinch, scroll or drag to zoom and pan. **Edit drawing** opens it in the editor.
 - **Export** has **Copy SMILES** (reaction SMILES keep the reagents) and

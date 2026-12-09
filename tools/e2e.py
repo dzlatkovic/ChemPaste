@@ -39,7 +39,7 @@ def assert_cleared(label, pg):
     check(f"{label}: viewer closed", not s["viewer"], s)
     check(f"{label}: canvas empty", s["blank"], s)
     check(f"{label}: empty hint shown", s["hint"], s)
-    check(f"{label}: Copy link disabled", s["copyDisabled"], s)
+    check(f"{label}: Generate link disabled", s["copyDisabled"], s)
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -55,9 +55,20 @@ with sync_playwright() as p:
     for name, smi in CASES:
         pg = page(); pg.goto(BASE); ready(pg)
         pg.evaluate(f"window.ketcher.setMolecule({json.dumps(smi)})"); time.sleep(1.5)
-        pg.click("button.primary"); time.sleep(1)
+        pg.click("text=Generate link"); pg.wait_for_selector(".linkbar"); time.sleep(0.5)
         url, before = pg.url, pg.evaluate("window.ketcher.getSmiles()")
         links[name] = url.split("#", 1)[1]
+        if name == "aspirin":
+            shown = pg.input_value(".linkbar-url")
+            check("Generate link: strip shows the page's link", shown == url and "#k1." in shown, shown[:80])
+            pg.click(".linkbar-copy"); time.sleep(0.5)
+            check("Generate link: Copy link copies it", pg.evaluate("navigator.clipboard.readText()") == url)
+            check("Generate link: button confirms", "Copied" in pg.inner_text(".linkbar-copy"))
+            pg.evaluate("window.ketcher.setMolecule('CC(=O)Oc1ccccc1C(=O)OC')"); time.sleep(1.5)
+            newer = pg.input_value(".linkbar-url")
+            check("Generate link: strip follows later edits", newer == pg.url and newer != url, newer[:80])
+            pg.click(".linkbar-close"); time.sleep(0.3)
+            check("Generate link: x closes the strip", pg.query_selector(".linkbar") is None)
         pg.close()
         p2 = page(); p2.goto(url); ready(p2); p2.wait_for_selector(".viewer-img", timeout=30000)
         after = p2.evaluate("window.ketcher.getSmiles()")

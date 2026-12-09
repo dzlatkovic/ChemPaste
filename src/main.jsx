@@ -54,6 +54,45 @@ function ExportMenu({ disabled, items }) {
   );
 }
 
+// Strip under the header that shows the generated link with a big "Copy link" button.
+// It stays open while editing and follows the drawing as it changes.
+function LinkBar({ url, status, onClose }) {
+  const [copied, setCopied] = useState(false);
+  const inputRef = useRef(null);
+  useEffect(() => setCopied(false), [url]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Clipboard blocked: select the text so Ctrl+C / long-press works.
+      inputRef.current?.select();
+      return;
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div className="linkbar" role="region" aria-label="Link to this drawing">
+      <strong className="linkbar-title">Your link is ready</strong>
+      <input
+        ref={inputRef}
+        className="linkbar-url"
+        readOnly
+        value={url}
+        aria-label="Link"
+        onFocus={(e) => e.target.select()}
+      />
+      <button className={'primary big linkbar-copy' + (copied ? ' is-copied' : '')} onClick={copy}>
+        {copied ? 'Copied ✓' : 'Copy link'}
+      </button>
+      <span className={'linkbar-len ' + status.cls} title={status.note}>
+        {url.length.toLocaleString()} chars
+      </span>
+      <button className="linkbar-close" aria-label="Close" onClick={onClose}>×</button>
+    </div>
+  );
+}
+
 const hasDrawingInUrl = () => location.hash.length > 3;
 
 const structServiceProvider = new StandaloneStructServiceProvider();
@@ -81,12 +120,13 @@ function lengthStatus(n) {
 function App() {
   const ketcherRef = useRef(null);
   const loadingRef = useRef(false);
-  const [linkLen, setLinkLen] = useState(location.href.length);
   const [message, setMessage] = useState('');
   const [empty, setEmpty] = useState(true);
   // Shared links open as a picture first ("view"); new drawings open in the editor.
   const [mode, setMode] = useState(hasDrawingInUrl() ? 'view' : 'edit');
   const [picture, setPicture] = useState(null); // { url, width, height }
+  const [linkOpen, setLinkOpen] = useState(false); // "Your link is ready" strip
+  const [linkUrl, setLinkUrl] = useState('');
 
   const flash = (text) => {
     setMessage(text);
@@ -112,7 +152,7 @@ function App() {
       setEmpty(isEmpty);
       const url = location.pathname + location.search + (isEmpty ? '' : '#' + encodeKet(ket));
       history.replaceState(null, '', url);
-      setLinkLen(location.href.length);
+      setLinkUrl(location.href);
       return isEmpty;
     } catch (e) {
       console.error(e);
@@ -147,7 +187,6 @@ function App() {
       flash('Could not open this link: ' + e.message);
     } finally {
       loadingRef.current = false;
-      setLinkLen(location.href.length);
     }
   }, []);
 
@@ -161,7 +200,6 @@ function App() {
       return null;
     });
     setEmpty(true);
-    setLinkLen(location.href.length);
     const k = ketcherRef.current;
     if (!k) return;
     loadingRef.current = true; // don't let the resulting change event rewrite the URL
@@ -200,6 +238,19 @@ function App() {
     window.addEventListener('hashchange', h);
     return () => window.removeEventListener('hashchange', h);
   }, [loadFromHash, clearDrawing]);
+
+  useEffect(() => {
+    if (empty) setLinkOpen(false);
+  }, [empty]);
+
+  const generateLink = async () => {
+    if (await syncUrl()) {
+      flash('Draw something first');
+      return;
+    }
+    setLinkUrl(location.href);
+    setLinkOpen(true);
+  };
 
   const copyLink = async () => {
     // In view mode the URL already is the shared link; the editor may still be loading.
@@ -251,7 +302,6 @@ function App() {
     }
   };
 
-  const st = lengthStatus(linkLen);
   const viewing = mode === 'view';
   return (
     <div className={'app ' + (viewing ? 'is-viewing' : 'is-editing')}>
@@ -266,15 +316,10 @@ function App() {
           {viewing ? (
             <>
               <button onClick={() => setMode('edit')} disabled={!picture}>Edit drawing</button>
-              <button className="primary" onClick={copyLink}>Copy link</button>
+              <button className="primary big" onClick={copyLink}>Copy link</button>
             </>
           ) : (
             <>
-              {!empty && (
-                <span className={'len ' + st.cls} title={st.note}>
-                  link: {linkLen.toLocaleString()} chars
-                </span>
-              )}
               <ExportMenu
                 disabled={empty}
                 items={[
@@ -282,12 +327,15 @@ function App() {
                   { label: 'Copy CDXML', hint: 'ChemDraw format; keeps reagents over the arrow and text', onClick: copyCdxml },
                 ]}
               />
-              <button className="primary" onClick={copyLink} disabled={empty}>Copy link</button>
+              <button className="primary big" onClick={generateLink} disabled={empty}>Generate link</button>
             </>
           )}
         </div>
       </header>
       {message && <div className="toast">{message}</div>}
+      {linkOpen && !viewing && !empty && (
+        <LinkBar url={linkUrl} status={lengthStatus(linkUrl.length)} onClose={() => setLinkOpen(false)} />
+      )}
       <main>
         {!viewing && empty && (
           <div className="empty-hint">

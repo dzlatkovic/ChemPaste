@@ -78,3 +78,35 @@ main { flex: 1; min-height: 0; position: relative; overflow: auto; }
   text-align: center; color: #5b6b7c; pointer-events: none; max-width: 70vw;
 }
 .empty-hint p { margin: 0; font-size: 15px; }
+
+/* Bigger main action */
+button.big { font-size: 15px; font-weight: 600; padding: 8px 18px; }
+
+/* "Your link is ready" strip directly under the header */
+.linkbar {
+  flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 14px; background: #e8f1ff; border-bottom: 1px solid #b9d2fb;
+}
+.linkbar-title { color: #0b4fb3; font-size: 15px; white-space: nowrap; }
+.linkbar-url {
+  flex: 1 1 260px; min-width: 0; box-sizing: border-box;
+  font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 8px 10px; border: 1px solid #b9d2fb; border-radius: 6px; background: #fff; color: #1d2733;
+  text-overflow: ellipsis;
+}
+.linkbar-copy { min-width: 128px; }
+button.linkbar-copy.is-copied, button.linkbar-copy.is-copied:hover:not(:disabled) { background: #1c8a43; border-color: #1c8a43; }
+.linkbar-len { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.linkbar-len.ok { color: #1c6b35; }
+.linkbar-len.warn { color: #8a5a00; }
+.linkbar-len.bad { color: #a3231b; }
+.linkbar-close { border: 0; background: none; font-size: 22px; line-height: 1; padding: 2px 8px; color: #5b6b7c; }
+.linkbar-close:hover { background: #d7e6fd; }
+@media (max-width: 640px) {
+  button.big { font-size: 14px; padding: 7px 12px; }
+  .linkbar { padding: 8px 10px; gap: 8px; }
+  .linkbar-title { flex: 1; }
+  .linkbar-url { flex-basis: 100%; order: 3; }
+  .linkbar-copy { order: 4; flex: 1; }
+  .linkbar-len { order: 5; }
+}
