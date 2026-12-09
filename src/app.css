@@ -1,0 +1,82 @@
+html, body, #root { height: 100%; margin: 0; }
+/* Ketcher has a minimum width wider than a phone; never let it widen the page. */
+html, body { overflow: hidden; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2733; }
+.app { display: flex; flex-direction: column; height: 100%; width: 100vw; }
+header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 14px; border-bottom: 1px solid #dde3ea; background: #f7f9fb;
+  flex: none; min-width: 0;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; overflow: hidden; }
+.brand strong { font-size: 17px; white-space: nowrap; }
+.tag { color: #5b6b7c; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.actions { display: flex; align-items: center; gap: 8px; flex: none; }
+button {
+  font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px;
+  border: 1px solid #c6cfd9; background: #fff; cursor: pointer; white-space: nowrap;
+}
+button:hover:not(:disabled) { background: #eef2f6; }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+button.primary:hover:not(:disabled) { background: #1858c4; }
+.len { font-size: 12px; padding: 3px 8px; border-radius: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.len.ok { background: #e3f4e8; color: #1c6b35; }
+.len.warn { background: #fff3d6; color: #8a5a00; }
+.len.bad { background: #fde2e1; color: #a3231b; }
+.toast {
+  position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 1000;
+  background: #1d2733; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px;
+  max-width: calc(100vw - 32px); box-sizing: border-box;
+}
+main { flex: 1; min-height: 0; position: relative; overflow: auto; }
+.is-viewing main { overflow: hidden; }
+
+/* Read-only view of a shared drawing, laid over the (hidden) editor. */
+.viewer {
+  position: absolute; inset: 0; z-index: 50; background: #fff; overflow: hidden;
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.viewer:active { cursor: grabbing; }
+.viewer-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; pointer-events: none; }
+.viewer-loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #5b6b7c; font-size: 15px;
+}
+.viewer-controls {
+  position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px;
+}
+.viewer-controls button { min-width: 40px; height: 40px; font-size: 18px; padding: 0 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.viewer-controls button:last-child { font-size: 14px; }
+
+/* Phones: one compact header row. */
+@media (max-width: 640px) {
+  header { padding: 6px 10px; gap: 8px; }
+  .tag { display: none; }
+  .actions { gap: 6px; }
+  button { font-size: 13px; padding: 6px 9px; }
+  .is-editing .len { display: none; }
+}
+
+/* Export dropdown */
+.menu { position: relative; }
+.menu-list {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 200; min-width: 260px;
+  background: #fff; border: 1px solid #c6cfd9; border-radius: 8px; padding: 4px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.14); display: flex; flex-direction: column;
+}
+.menu-list button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  border: 0; border-radius: 6px; padding: 8px 10px; white-space: normal;
+}
+.menu-label { font-weight: 600; }
+.menu-hint { font-size: 12px; color: #5b6b7c; }
+
+/* Empty-canvas hint, centred over the editor; clicks pass through except the link. */
+.empty-hint {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 40;
+  text-align: center; color: #5b6b7c; pointer-events: none; max-width: 70vw;
+}
+.empty-hint p { margin: 0 0 8px; font-size: 15px; }
+.empty-hint a { pointer-events: auto; color: #1f6feb; font-size: 15px; font-weight: 600; text-decoration: none; }
+.empty-hint a:hover { text-decoration: underline; }
