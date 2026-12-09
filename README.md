@@ -12,7 +12,7 @@ static files.
 
 - **Draw** a structure or reaction, or paste SMILES, InChI, molfile or CDXML text.
   To add a reagent, draw it over the arrow. Use the **T** tool for conditions such as
-  "reflux, 2 h". **Try an example** shows both.
+  "reflux, 2 h".
 - **Copy link** copies a link that contains the drawing.
 - **Opening a link** shows the drawing as a picture fitted to the screen, on phones
   too. Pinch, scroll or drag to zoom and pan. **Edit drawing** opens it in the editor.
@@ -82,8 +82,8 @@ keep decoding `k1`.
 
 `tools/e2e.py` (Python + Playwright) checks the built site in a headless browser.
 It covers round trips (stereo included), hand-drawn and SMILES links, and
-navigation: Back from **Try an example** must leave an empty editor with sharing
-disabled. It exits with status 1 if any check fails.
+navigation: pressing Back from an opened link must leave an empty editor with
+sharing disabled. It exits with status 1 if any check fails.
 
 ```bash
 npm run build && npm run preview &

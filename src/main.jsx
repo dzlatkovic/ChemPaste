@@ -6,7 +6,6 @@ import 'ketcher-react/dist/index.css';
 import './app.css';
 import { encodeKet, decodeFragment } from './codec.js';
 import Viewer, { padSvg } from './Viewer.jsx';
-import { EXAMPLE_FRAGMENT } from './example.js';
 
 // Keyboard hint only where there is a keyboard.
 const PASTE_HINT = matchMedia('(pointer: coarse)').matches
@@ -188,7 +187,7 @@ function App() {
     enqueue(loadFromHash);
   }, [syncUrl, loadFromHash]);
 
-  // Back/Forward, "Try an example", or a link pasted into the address bar of an open tab.
+  // Back/Forward, or a link pasted into the address bar of an open tab.
   useEffect(() => {
     const h = () => {
       if (!hasDrawingInUrl()) {
@@ -293,15 +292,6 @@ function App() {
         {!viewing && empty && (
           <div className="empty-hint">
             <p>Draw a structure, or paste SMILES{PASTE_HINT}.</p>
-            <a
-              href={'#' + EXAMPLE_FRAGMENT}
-              onClick={(e) => {
-                e.preventDefault();
-                location.hash = EXAMPLE_FRAGMENT;
-              }}
-            >
-              Try an example
-            </a>
           </div>
         )}
         {viewing && <Viewer svgUrl={picture?.url} width={picture?.width} height={picture?.height} />}

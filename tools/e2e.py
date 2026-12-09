@@ -51,11 +51,13 @@ with sync_playwright() as p:
         return pg
 
     # 1. Round trip: make a link, reopen it in a fresh page, same structure.
+    links = {}
     for name, smi in CASES:
         pg = page(); pg.goto(BASE); ready(pg)
         pg.evaluate(f"window.ketcher.setMolecule({json.dumps(smi)})"); time.sleep(1.5)
         pg.click("button.primary"); time.sleep(1)
         url, before = pg.url, pg.evaluate("window.ketcher.getSmiles()")
+        links[name] = url.split("#", 1)[1]
         pg.close()
         p2 = page(); p2.goto(url); ready(p2); p2.wait_for_selector(".viewer-img", timeout=30000)
         after = p2.evaluate("window.ketcher.getSmiles()")
@@ -78,29 +80,33 @@ with sync_playwright() as p:
     check("unknown link format reported", "Unknown link format" in toast, toast)
     pg.close()
 
-    # 4. Regression: Try an example -> Back must clear everything (bug of 2026-12-09).
+    # 4. Regression (bug of 2026-12-09): open a link in the same tab, press Back.
+    #    The empty URL must clear the editor, close the viewer and disable sharing.
+    frag = links["suzuki"]
+    def open_link(pg):
+        pg.evaluate("(f) => { location.hash = f; }", frag)
     pg = page(); pg.goto(BASE); ready(pg)
-    pg.click("text=Try an example"); pg.wait_for_selector(".viewer-img"); time.sleep(0.5)
+    open_link(pg); pg.wait_for_selector(".viewer-img"); time.sleep(0.5)
     pg.go_back(); time.sleep(1.5)
-    assert_cleared("example then Back", pg)
+    assert_cleared("link then Back", pg)
     pg.evaluate("navigator.clipboard.writeText('UNCHANGED')")
     pg.click("header button.primary", force=True); time.sleep(0.5)  # even a forced click must not copy
-    check("example then Back: nothing copied", pg.evaluate("navigator.clipboard.readText()") == "UNCHANGED")
+    check("link then Back: nothing copied", pg.evaluate("navigator.clipboard.readText()") == "UNCHANGED")
 
-    # 4b. Forward brings the example back in the viewer.
+    # 4b. Forward brings the drawing back in the viewer.
     pg.go_forward(); pg.wait_for_selector(".viewer-img", timeout=30000); time.sleep(0.5)
     s = state(pg)
-    check("Forward: example shown again", s["viewer"] and s["hash"].startswith("#k1.") and not s["blank"], s)
+    check("Forward: drawing shown again", s["viewer"] and s["hash"].startswith("#k1.") and not s["blank"], s)
 
     # 4c. Back after switching to the editor also clears.
     pg.click("text=Edit drawing"); time.sleep(1)
     pg.go_back(); time.sleep(1.5)
-    assert_cleared("example, Edit drawing, then Back", pg)
+    assert_cleared("link, Edit drawing, then Back", pg)
     pg.close()
 
     # 4d. Back while the link is still loading: the late result must not reappear.
     pg = page(); pg.goto(BASE); ready(pg)
-    pg.click("text=Try an example"); pg.go_back(); time.sleep(3)
+    open_link(pg); pg.go_back(); time.sleep(3)
     assert_cleared("Back during loading", pg)
     pg.close()
 

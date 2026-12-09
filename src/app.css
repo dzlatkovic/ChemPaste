@@ -72,11 +72,9 @@ main { flex: 1; min-height: 0; position: relative; overflow: auto; }
 .menu-label { font-weight: 600; }
 .menu-hint { font-size: 12px; color: #5b6b7c; }
 
-/* Empty-canvas hint, centred over the editor; clicks pass through except the link. */
+/* Empty-canvas hint, centred over the editor; clicks pass through. */
 .empty-hint {
   position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 40;
   text-align: center; color: #5b6b7c; pointer-events: none; max-width: 70vw;
 }
-.empty-hint p { margin: 0 0 8px; font-size: 15px; }
-.empty-hint a { pointer-events: auto; color: #1f6feb; font-size: 15px; font-weight: 600; text-decoration: none; }
-.empty-hint a:hover { text-decoration: underline; }
+.empty-hint p { margin: 0; font-size: 15px; }
