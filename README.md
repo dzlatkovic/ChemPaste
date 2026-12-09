@@ -1,12 +1,19 @@
 # ChemPaste
 
+[![Open ChemPaste](https://img.shields.io/badge/open-ChemPaste-1f6feb)](https://dzlatkovic.github.io/ChemPaste/)
+[![GitHub Pages](https://img.shields.io/github/deployments/dzlatkovic/ChemPaste/github-pages?label=pages)](https://github.com/dzlatkovic/ChemPaste/deployments)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Server: none](https://img.shields.io/badge/server-none-brightgreen)](#link-format)
+[![Editor: Ketcher](https://img.shields.io/badge/editor-Ketcher-orange)](https://github.com/epam/ketcher)
+
 Share chemical structures and reactions as links. Inspired by
 [topaz/paste](https://github.com/topaz/paste).
 
+**Open it: https://dzlatkovic.github.io/ChemPaste/**
+
 Draw in [Ketcher](https://github.com/epam/ketcher), click **Copy link** and send it.
 The drawing is compressed into the part of the URL after `#`. Browsers never send
-that part to a server, so nothing is stored or uploaded anywhere. The site is just
-static files.
+that part to a server, so nothing is stored or uploaded anywhere.
 
 ## Using it
 
@@ -23,35 +30,6 @@ static files.
 accept a plain Ctrl+V. Ketcher's own Ctrl+C drops reagents when pasted into ChemDraw.
 To go from ChemDraw to ChemPaste, use Edit → Copy As → SMILES in ChemDraw, then
 press Ctrl+V here.
-
-## Deploy on GitHub Pages
-
-`docs/` holds a ready-built copy of the site:
-
-1. Push this folder to the `main` branch of a GitHub repository.
-2. Go to **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
-3. The site goes live at `https://<user>.github.io/<repo>/`.
-
-Alternatively, move `deploy.yml` to `.github/workflows/` and choose **Source: GitHub
-Actions**. GitHub then builds the site on every push, and `docs/` isn't needed.
-
-## Run locally
-
-Without Node.js, serve the prebuilt site over http. Opening `index.html` directly
-from disk doesn't work, because browsers block the WASM engine there.
-
-```powershell
-cd docs
-python -m http.server 8000      # open http://localhost:8000/
-```
-
-With Node.js:
-
-```bash
-npm install
-npm run dev                     # development server
-npm run build                   # build into dist/, then copy it to docs/
-```
 
 ## Link format
 
@@ -78,17 +56,33 @@ keep decoding `k1`.
   Old links containing them still open.
 - Anyone with a link can see the drawing. Links aren't encrypted.
 
-## Tests
+## Development
 
-`tools/e2e.py` (Python + Playwright) checks the built site in a headless browser.
-It covers round trips (stereo included), hand-drawn and SMILES links, and
-navigation: pressing Back from an opened link must leave an empty editor with
-sharing disabled. It exits with status 1 if any check fails.
+The live site is served from `docs/`, a prebuilt copy of the app. After changing
+anything in `src/`, rebuild and replace `docs/`:
+
+```bash
+npm install
+npm run dev                         # development server
+npm run build                       # build into dist/
+rm -r docs/assets && cp -r dist/* docs/   # then commit and push
+```
+
+To try the prebuilt site without Node.js, serve `docs/` over http, for example with
+`python -m http.server 8000` inside `docs/`. Opening `index.html` from disk doesn't
+work, because browsers block the WASM engine there.
+
+`tools/e2e.py` (Python + Playwright) checks the built site in a headless browser:
+round trips with stereo, hand-drawn and SMILES links, and Back from an opened link,
+which must leave an empty editor with sharing disabled.
 
 ```bash
 npm run build && npm run preview &
 python3 tools/e2e.py http://localhost:4173/
 ```
+
+**Self-hosting:** copy `docs/` to any static web host, or fork this repository and
+enable GitHub Pages from `main` / `/docs`.
 
 ## Credits
 
